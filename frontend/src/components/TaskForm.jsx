@@ -18,7 +18,7 @@ function TaskForm({
   onCancel,
 }) {
   return (
-    <form className="space-y-5" onSubmit={onSubmit} noValidate>
+    <form className="task-form space-y-5" onSubmit={onSubmit} noValidate>
       <div>
         <label className="mb-2 block text-sm font-medium text-[var(--primary)]" htmlFor="title">
           Title
@@ -31,7 +31,7 @@ function TaskForm({
           type="text"
           maxLength={100}
           placeholder="e.g. Finalize sprint review"
-          className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-[var(--primary)] outline-none transition placeholder:text-[var(--secondary)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(255,76,59,0.18)]"
+          className="input-field w-full"
         />
         <FieldError message={formErrors.title} />
       </div>
@@ -48,7 +48,7 @@ function TaskForm({
           rows={5}
           maxLength={1000}
           placeholder="Optional details, acceptance notes, or next steps"
-          className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-[var(--primary)] outline-none transition placeholder:text-[var(--secondary)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(255,76,59,0.18)]"
+          className="input-field textarea-field w-full"
         />
         <FieldError message={formErrors.description} />
       </div>
@@ -63,7 +63,7 @@ function TaskForm({
             name="status"
             value={formValues.status}
             onChange={onChange}
-            className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-[var(--primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(255,76,59,0.18)]"
+            className="input-field w-full"
           >
             {statusOptions.map((option) => (
               <option key={option} value={option}>
@@ -84,7 +84,7 @@ function TaskForm({
             value={formValues.dueDate}
             onChange={onChange}
             type="date"
-            className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-[var(--primary)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(255,76,59,0.18)]"
+            className="input-field w-full"
           />
           <FieldError message={formErrors.dueDate} />
         </div>

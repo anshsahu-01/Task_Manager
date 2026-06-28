@@ -12,8 +12,8 @@ function ConfirmDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 px-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-[1.75rem] border border-[var(--border)] bg-white p-6 shadow-2xl shadow-black/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/28 px-4 backdrop-blur-[2px]">
+      <div className="confirm-dialog">
         <h3 className="text-xl font-semibold text-[var(--primary)]">{title}</h3>
         <p className="mt-3 text-sm leading-6 text-[var(--secondary)]">{message}</p>
 
@@ -21,14 +21,14 @@ function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-2xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--background)]"
+            className="confirm-cancel-button"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-2xl border border-[var(--accent)] bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-95"
+            className="confirm-delete-button"
           >
             {confirmLabel}
           </button>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { createTask, deleteTask, fetchTasks, updateTask } from './api/tasks';
 import ConfirmDialog from './components/ConfirmDialog';
@@ -16,6 +16,13 @@ const initialFormState = {
   status: 'Pending',
   dueDate: '',
 };
+
+const statusOptions = ['All', 'Pending', 'In Progress', 'Completed'];
+const sortOptions = [
+  { value: 'recent', label: 'Most recent' },
+  { value: 'dueDate', label: 'Due date' },
+  { value: 'title', label: 'Title' },
+];
 
 const validateForm = (values) => {
   const errors = {};
@@ -53,6 +60,9 @@ function App() {
   const [formValues, setFormValues] = useState(initialFormState);
   const [formErrors, setFormErrors] = useState({});
   const [editingTaskId, setEditingTaskId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('recent');
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -148,6 +158,9 @@ function App() {
       dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '',
     });
     setFormErrors({});
+
+    const formSection = document.getElementById('task-form');
+    formSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleDelete = async () => {
@@ -178,83 +191,192 @@ function App() {
     { total: 0, Pending: 0, 'In Progress': 0, Completed: 0 }
   );
 
+  const filteredTasks = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return tasks
+      .filter((task) => {
+        const matchesSearch =
+          query.length === 0 ||
+          task.title.toLowerCase().includes(query) ||
+          (task.description || '').toLowerCase().includes(query);
+
+        const matchesStatus = statusFilter === 'All' ? true : task.status === statusFilter;
+
+        return matchesSearch && matchesStatus;
+      })
+      .sort((firstTask, secondTask) => {
+        if (sortBy === 'title') {
+          return firstTask.title.localeCompare(secondTask.title);
+        }
+
+        if (sortBy === 'dueDate') {
+          const firstDue = firstTask.dueDate ? new Date(firstTask.dueDate).getTime() : Number.POSITIVE_INFINITY;
+          const secondDue = secondTask.dueDate ? new Date(secondTask.dueDate).getTime() : Number.POSITIVE_INFINITY;
+          return firstDue - secondDue;
+        }
+
+        return new Date(secondTask.createdAt).getTime() - new Date(firstTask.createdAt).getTime();
+      });
+  }, [searchQuery, sortBy, statusFilter, tasks]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('All');
+    setSortBy('recent');
+  };
+
   return (
-    <div className="task-shell min-h-screen bg-[var(--background)] text-[var(--primary)]">
-      <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col px-4 py-6 sm:px-6 lg:px-8">
-        <header className="relative overflow-hidden rounded-[2rem] border border-[var(--border)] bg-white px-6 py-8 glass-card sm:px-8">
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,76,59,0.06),rgba(255,255,255,0))]" />
-          <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <span className="inline-flex rounded-full border border-[rgba(255,76,59,0.2)] bg-[rgba(255,76,59,0.08)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-[var(--accent)]">
-                Task Tracker
-              </span>
-              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-[var(--primary)] sm:text-5xl">
-                Ship work with a clean, focused task board.
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--secondary)] sm:text-base">
-                Create, update, and complete tasks with instant UI updates, validation,
-                and reliable server communication.
-              </p>
+    <div className="task-shell min-h-screen">
+      <div className="app-shell mx-auto min-h-screen w-full max-w-[1440px]">
+        <div className="app-grid">
+          <aside className="sidebar">
+            <div className="sidebar-brand">
+              <div className="brand-mark">T</div>
+              <div>
+                <p className="brand-kicker">Workspace</p>
+                <h1 className="brand-title">Task Manager</h1>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:min-w-[420px]">
+            <nav className="sidebar-nav" aria-label="Task categories">
+              <button type="button" className={`sidebar-link ${statusFilter === 'All' ? 'is-active' : ''}`} onClick={() => setStatusFilter('All')}>
+                <span>All Tasks</span>
+                <strong>{statusCounts.total}</strong>
+              </button>
+              <button type="button" className={`sidebar-link ${statusFilter === 'Pending' ? 'is-active' : ''}`} onClick={() => setStatusFilter('Pending')}>
+                <span>Pending</span>
+                <strong>{statusCounts.Pending}</strong>
+              </button>
+              <button type="button" className={`sidebar-link ${statusFilter === 'In Progress' ? 'is-active' : ''}`} onClick={() => setStatusFilter('In Progress')}>
+                <span>In Progress</span>
+                <strong>{statusCounts['In Progress']}</strong>
+              </button>
+              <button type="button" className={`sidebar-link ${statusFilter === 'Completed' ? 'is-active' : ''}`} onClick={() => setStatusFilter('Completed')}>
+                <span>Completed</span>
+                <strong>{statusCounts.Completed}</strong>
+              </button>
+            </nav>
+
+            <section className="sidebar-note">
+              <p className="sidebar-note-label">About</p>
+              <p>
+                Keep work visible, track status changes, and manage each task from one simple workspace.
+              </p>
+            </section>
+
+            <div className="sidebar-footer">
+              <span>Reliable CRUD • React • Express • MongoDB</span>
+            </div>
+          </aside>
+
+          <main className="main-area">
+            <header className="page-header">
+              <div>
+                <div className="page-eyebrow">Task dashboard</div>
+                <h2 className="page-title">All Tasks</h2>
+                <p className="page-subtitle">Manage and track your tasks in one place.</p>
+              </div>
+
+              <button type="button" className="primary-action" onClick={() => document.getElementById('task-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                <span>+</span>
+                Add Task
+              </button>
+            </header>
+
+            <section className="stats-strip">
               <StatsPanel label="Total" value={statusCounts.total} accent="bg-[var(--accent)]" />
               <StatsPanel label="Pending" value={statusCounts.Pending} accent="bg-[rgba(17,17,17,0.35)]" />
-              <StatsPanel label="In Progress" value={statusCounts['In Progress']} accent="bg-[rgba(255,76,59,0.7)]" />
+              <StatsPanel label="In Progress" value={statusCounts['In Progress']} accent="bg-[var(--accent-soft)]" />
               <StatsPanel label="Completed" value={statusCounts.Completed} accent="bg-[rgba(102,102,102,0.6)]" />
-            </div>
-          </div>
-        </header>
+            </section>
 
-        <main className="task-grid relative mt-6 flex-1 items-start">
-          <section className="overflow-hidden rounded-[2rem] border border-[var(--border)] bg-white glass-card">
-            <div className="border-b border-[var(--border)] px-6 py-5 sm:px-8">
-              <h2 className="text-xl font-semibold text-[var(--primary)]">
-                {editingTaskId ? 'Edit Task' : 'Create Task'}
-              </h2>
-              <p className="mt-1 text-sm text-[var(--secondary)]">
-                Keep the form short and precise. Validation runs before every save.
-              </p>
-            </div>
-
-            <div className="px-6 py-6 sm:px-8">
-              <TaskForm
-                formValues={formValues}
-                formErrors={formErrors}
-                isSubmitting={isSubmitting}
-                isEditing={Boolean(editingTaskId)}
-                onChange={handleFieldChange}
-                onSubmit={handleSubmit}
-                onCancel={resetForm}
-              />
-            </div>
-          </section>
-
-          <section className="overflow-hidden rounded-[2rem] border border-[var(--border)] bg-white glass-card">
-            <div className="border-b border-[var(--border)] px-6 py-5 sm:px-8">
-              <h2 className="text-xl font-semibold text-[var(--primary)]">Tasks</h2>
-              <p className="mt-1 text-sm text-[var(--secondary)]">
-                Live data from the API. Edit or delete any task without refreshing.
-              </p>
-            </div>
-
-            <div className="px-6 py-6 sm:px-8">
-              {isLoading ? (
-                <LoadingState />
-              ) : errorMessage ? (
-                <ErrorState message={errorMessage} onRetry={loadTasks} />
-              ) : tasks.length === 0 ? (
-                <EmptyState />
-              ) : (
-                <TaskList
-                  tasks={tasks}
-                  onEdit={handleEdit}
-                  onRequestDelete={setTaskToDelete}
+            <section className="toolbar-panel">
+              <div className="search-field">
+                <span className="search-icon">⌕</span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Search tasks..."
+                  aria-label="Search tasks"
                 />
-              )}
-            </div>
-          </section>
-        </main>
+              </div>
+
+              <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status">
+                {statusOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option === 'All' ? 'Filter by status' : option}
+                  </option>
+                ))}
+              </select>
+
+              <select value={sortBy} onChange={(event) => setSortBy(event.target.value)} aria-label="Sort tasks">
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </section>
+
+            <section id="task-form" className="panel-card form-panel">
+              <div className="panel-header">
+                <div>
+                  <h3>{editingTaskId ? 'Edit Task' : 'Add New Task'}</h3>
+                  <p>{editingTaskId ? 'Refine the current task.' : 'Create a new task with clear ownership.'}</p>
+                </div>
+                {editingTaskId ? (
+                  <button type="button" className="text-button" onClick={resetForm}>
+                    Cancel edit
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="panel-body">
+                <TaskForm
+                  formValues={formValues}
+                  formErrors={formErrors}
+                  isSubmitting={isSubmitting}
+                  isEditing={Boolean(editingTaskId)}
+                  onChange={handleFieldChange}
+                  onSubmit={handleSubmit}
+                  onCancel={resetForm}
+                />
+              </div>
+            </section>
+
+            <section className="panel-card list-panel">
+              <div className="panel-header">
+                <div>
+                  <h3>Task List</h3>
+                  <p>
+                    Showing {filteredTasks.length} of {tasks.length} tasks
+                  </p>
+                </div>
+                {(searchQuery || statusFilter !== 'All' || sortBy !== 'recent') ? (
+                  <button type="button" className="text-button" onClick={resetFilters}>
+                    Reset filters
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="panel-body">
+                {isLoading ? (
+                  <LoadingState />
+                ) : errorMessage ? (
+                  <ErrorState message={errorMessage} onRetry={loadTasks} />
+                ) : tasks.length === 0 ? (
+                  <EmptyState />
+                ) : filteredTasks.length === 0 ? (
+                  <EmptyState />
+                ) : (
+                  <TaskList tasks={filteredTasks} onEdit={handleEdit} onRequestDelete={setTaskToDelete} />
+                )}
+              </div>
+            </section>
+          </main>
+        </div>
       </div>
 
       <ConfirmDialog
@@ -270,4 +392,4 @@ function App() {
   );
 }
 
-export default App
+export default App;
