@@ -258,16 +258,6 @@ function App() {
               </button>
             </nav>
 
-            <section className="sidebar-note">
-              <p className="sidebar-note-label">About</p>
-              <p>
-                Keep work visible, track status changes, and manage each task from one simple workspace.
-              </p>
-            </section>
-
-            <div className="sidebar-footer">
-              <span>Reliable CRUD • React • Express • MongoDB</span>
-            </div>
           </aside>
 
           <main className="main-area">
@@ -276,6 +266,9 @@ function App() {
                 <div className="page-eyebrow">Task dashboard</div>
                 <h2 className="page-title">All Tasks</h2>
                 <p className="page-subtitle">Manage and track your tasks in one place.</p>
+                <p className="page-summary">
+                  {statusCounts.total} tasks total · {statusCounts.Pending} pending · {statusCounts['In Progress']} in progress · {statusCounts.Completed} completed
+                </p>
               </div>
 
               <button type="button" className="primary-action" onClick={() => document.getElementById('task-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
@@ -283,13 +276,6 @@ function App() {
                 Add Task
               </button>
             </header>
-
-            <section className="stats-strip">
-              <StatsPanel label="Total" value={statusCounts.total} accent="bg-[var(--accent)]" />
-              <StatsPanel label="Pending" value={statusCounts.Pending} accent="bg-[rgba(17,17,17,0.35)]" />
-              <StatsPanel label="In Progress" value={statusCounts['In Progress']} accent="bg-[var(--accent-soft)]" />
-              <StatsPanel label="Completed" value={statusCounts.Completed} accent="bg-[rgba(102,102,102,0.6)]" />
-            </section>
 
             <section className="toolbar-panel">
               <div className="search-field">
@@ -320,10 +306,11 @@ function App() {
               </select>
             </section>
 
-            <section id="task-form" className="panel-card form-panel">
-              <div className="panel-header">
+            <section id="task-form" className="section-block form-panel">
+              <div className="section-head">
                 <div>
-                  <h3>{editingTaskId ? 'Edit Task' : 'Add New Task'}</h3>
+                  <p className="section-kicker">Task details</p>
+                  <h3>{editingTaskId ? 'Edit task' : 'Add new task'}</h3>
                   <p>{editingTaskId ? 'Refine the current task.' : 'Create a new task with clear ownership.'}</p>
                 </div>
                 {editingTaskId ? (
@@ -333,7 +320,7 @@ function App() {
                 ) : null}
               </div>
 
-              <div className="panel-body">
+              <div className="section-body">
                 <TaskForm
                   formValues={formValues}
                   formErrors={formErrors}
@@ -346,10 +333,11 @@ function App() {
               </div>
             </section>
 
-            <section className="panel-card list-panel">
-              <div className="panel-header">
+            <section className="section-block list-panel">
+              <div className="section-head">
                 <div>
-                  <h3>Task List</h3>
+                  <p className="section-kicker">Task list</p>
+                  <h3>Task list</h3>
                   <p>
                     Showing {filteredTasks.length} of {tasks.length} tasks
                   </p>
@@ -361,7 +349,7 @@ function App() {
                 ) : null}
               </div>
 
-              <div className="panel-body">
+              <div className="section-body">
                 {isLoading ? (
                   <LoadingState />
                 ) : errorMessage ? (

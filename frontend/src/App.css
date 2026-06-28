@@ -20,7 +20,7 @@
 }
 
 .app-grid {
-  display: grid;
+  display: block;
 }
 
 .sidebar {
@@ -131,6 +131,7 @@
 .main-area {
   margin-left: 296px;
   padding: 1.6rem 1.6rem 1.6rem 0;
+  min-width: 0;
 }
 
 .page-header {
@@ -160,6 +161,12 @@
   color: var(--secondary);
 }
 
+.page-summary {
+  margin: 0.55rem 0 0;
+  color: var(--secondary);
+  font-size: 0.96rem;
+}
+
 .primary-action {
   display: inline-flex;
   align-items: center;
@@ -180,13 +187,6 @@
   height: 1.2rem;
   font-size: 1.05rem;
   line-height: 1;
-}
-
-.stats-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin-bottom: 1rem;
 }
 
 .toolbar-panel {
@@ -227,30 +227,38 @@
   color: var(--primary);
 }
 
-.panel-card {
-  margin-bottom: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 1.4rem;
-  background: white;
+.section-block {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
 }
 
-.panel-header {
+.section-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  padding: 1.1rem 1.2rem 0;
+  padding-bottom: 0.8rem;
 }
 
-.panel-header h3 {
+.section-head h3 {
   margin: 0;
   font-size: 1.1rem;
 }
 
-.panel-header p {
+.section-head p {
   margin: 0.3rem 0 0;
   color: var(--secondary);
   font-size: 0.92rem;
+}
+
+.section-kicker {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--secondary);
 }
 
 .text-button {
@@ -261,8 +269,8 @@
   padding: 0;
 }
 
-.panel-body {
-  padding: 0 1.2rem 1.2rem;
+.section-body {
+  padding-bottom: 1rem;
 }
 
 .input-field {
@@ -297,29 +305,27 @@
 }
 
 .task-card {
-  border: 1px solid var(--border);
-  border-radius: 1.25rem;
+  border-bottom: 1px solid var(--border);
   background: #ffffff;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .task-card:hover {
-  transform: translateY(-1px);
   border-color: rgba(37, 99, 235, 0.22);
-  box-shadow: 0 14px 32px rgba(17, 17, 17, 0.05);
 }
 
 .task-card-body {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 1rem;
-  padding: 1rem 1rem 1rem 1.1rem;
+  padding: 1rem 0;
 }
 
 .task-card-actions {
   display: flex;
   gap: 0.6rem;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-end;
 }
 
 .task-action-button,
@@ -338,7 +344,7 @@
 
 .task-action-button {
   border: 1px solid var(--border);
-  background: white;
+  background: transparent;
   color: var(--primary);
 }
 
@@ -359,22 +365,15 @@
   background: rgba(255, 76, 59, 0.13);
 }
 
-.stat-card {
-  border: 1px solid var(--border);
-  border-radius: 1.2rem;
-  background: white;
-  padding: 1rem;
-}
-
 .stat-accent {
-  height: 0.34rem;
-  width: 3.8rem;
+  height: 0.28rem;
+  width: 3.2rem;
   border-radius: 999px;
 }
 
 .stat-label {
-  margin: 0.85rem 0 0;
-  font-size: 0.72rem;
+  margin: 0.75rem 0 0;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -382,8 +381,8 @@
 }
 
 .stat-value {
-  margin: 0.3rem 0 0;
-  font-size: 1.9rem;
+  margin: 0.2rem 0 0;
+  font-size: 1.6rem;
   font-weight: 700;
   line-height: 1;
   color: var(--primary);
@@ -447,8 +446,8 @@
 }
 
 @media (min-width: 1024px) {
-  .app-grid {
-    grid-template-columns: 280px minmax(0, 1fr);
+  .main-area {
+    max-width: none;
   }
 }
 
@@ -468,7 +467,6 @@
     padding: 0 1rem 1rem;
   }
 
-  .stats-strip,
   .toolbar-panel {
     grid-template-columns: 1fr 1fr;
   }
@@ -479,12 +477,11 @@
 }
 
 @media (max-width: 700px) {
-  .stats-strip,
   .toolbar-panel {
     grid-template-columns: 1fr;
   }
 
-  .panel-header {
+  .section-head {
     flex-direction: column;
   }
 }
